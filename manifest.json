@@ -1,1 +1,12 @@
-{"schema":1,"app":"mizan","note":"test manifest, no content yet","app_update":null,"content_updates":[]}
+{
+ "version": "3.1-test",
+ "minApk": 3,
+ "files": [
+  {
+   "path": "www/upd-test.txt",
+   "size": 130,
+   "sha256": "3e1748b16bf317858d83569e095dfdf645c5936780cf0380470947990fec18cc",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/upd-test.txt"
+  }
+ ]
+}
