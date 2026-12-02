@@ -157,6 +157,12 @@ header #updMsg:empty{display:none}
 #panel{position:static}#panel.col{position:sticky}
 #panel .top .stat{margin-inline-start:auto}
 #bPdf2,#bZip2{margin-inline-start:0}
+.pc.order{grid-column:1/-1;border-top:1px solid var(--line);border-inline-start:0;flex-direction:row;align-items:center;flex-wrap:wrap}
+.pc.order .hint{flex:1;min-width:260px}
+.orow{display:flex;gap:8px;flex-wrap:wrap}
+.numrow{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:6px}
+.numrow input{width:64px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;text-align:center}
+.numrow input.auto{border-color:#9db4ff;background:#f1f5ff}
 </style>
 </head>
 <body>
@@ -205,6 +211,11 @@ header #updMsg:empty{display:none}
     <label class="f">الصفحة <select id="pg"><option value="a4">A4 (الصورة في النص)</option><option value="fit">بنفس مقاس الصورة</option></select></label></div>
     <label class="f"><input type="checkbox" id="zpdf"> ضغط الـ PDF (حجم أصغر)</label>
     <div class="btns"><button id="bPdf" class="pri">📄 PDF</button><button id="bZip">🗜 ZIP</button><button id="bJpg">⬇ منفردة</button><button id="bPrint">🖨 طباعة</button></div>
+   </div>
+   <div class="pc order">
+    <div class="pt"><i>4</i>الترتيب <small>رتّب الأوراق بالرقم المكتوب عليها قبل التصدير</small></div>
+    <div class="orow"><button id="bOrder" class="pri">🔢 ترتيب حسب الترقيم المكتوب</button><button id="bName">ترتيب باسم الملف</button><button id="bRev">⇅ عكس الترتيب</button></div>
+    <div class="hint">بيقرأ الرقم من أعلى وأسفل كل ورقة (محتاج إنترنت أول مرة لتحميل قارئ النصوص). الرقم اللي اتقرأ بيظهر على الكارت وتقدر تصححه بإيدك وتدوس الزر تاني. الأوراق بدون رقم بتروح في الآخر.</div>
    </div>
   </div>
   </div>
@@ -476,9 +487,10 @@ async function refresh(it,base){
 function mkItem(f){
   const it={id:nid++,file:f,rect:null,enh:false,sel:true,dim:{w:0,h:0}};
   const el=document.createElement('div');el.className='item sel';
-  el.innerHTML='<div class="thumb"><input type="checkbox" checked><img alt=""></div><div class="meta"><div class="nm"></div><div class="sz">…</div></div><div class="tags"></div><div class="acts"><button class="sm bC">قص</button><button class="sm bE">توضيح</button><button class="sm bR">الأصل</button><button class="sm bM">قص يدوي</button><button class="sm bV">معاينة</button></div>';
+  el.innerHTML='<div class="thumb"><input type="checkbox" checked><img alt=""></div><div class="meta"><div class="nm"></div><div class="sz">…</div><label class="numrow">رقم الصفحة <input class="num" type="number" min="0" placeholder="؟"></label></div><div class="tags"></div><div class="acts"><button class="sm bC">قص</button><button class="sm bE">توضيح</button><button class="sm bR">الأصل</button><button class="sm bM">قص يدوي</button><button class="sm bV">معاينة</button></div>';
   el.querySelector('.nm').textContent=f.name;it.el=el;
   el.querySelector('input').onchange=e=>{it.sel=e.target.checked;el.classList.toggle('sel',it.sel);upd()};
+  el.querySelector('.num').onchange=e=>{const v=e.target.value===''?null:Math.max(0,parseInt(e.target.value,10));it.num=isNaN(v)?null:v;it.numManual=it.num!==null};
   el.querySelector('.bC').onclick=()=>run([it],'crop');
   el.querySelector('.bE').onclick=()=>run([it],'enh');
   el.querySelector('.bR').onclick=()=>run([it],'reset');
@@ -505,7 +517,7 @@ function upd(){
   const s=items.filter(i=>i.sel).length;
   $('#count').textContent=items.length+' صورة، المحدد '+s;
   $('#empty').style.display=items.length?'none':'';
-  for(const b of ['#bPdf2','#bZip2','#bCrop','#bEnh','#bReset','#bJpg','#bZip','#bPdf','#bPrint'])$(b).disabled=!s||busy;
+  for(const b of ['#bOrder','#bName','#bRev','#bPdf2','#bZip2','#bCrop','#bEnh','#bReset','#bJpg','#bZip','#bPdf','#bPrint'])$(b).disabled=!s||busy;
   $('#bStop').style.display=busy?'':'none';
 }
 async function run(list,act){
@@ -738,8 +750,82 @@ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>pickStyle(c.dataset.
 $('#welcomeX').onclick=()=>$('#welcome').remove();
 $('#pToggle').onclick=()=>{const h=$('#pbody').classList.toggle('hide');$('#panel').classList.toggle('col',h);$('#pToggle').textContent=h?'إظهار الأدوات ▾':'إخفاء الأدوات ▴'};
 
+
+/* ---------- order pages by the number written on them (OCR) ---------- */
+let tessP=null,workers=null;
+function loadTess(){
+  return tessP||(tessP=new Promise((res,rej)=>{
+    if(window.Tesseract)return res(window.Tesseract);
+    const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error('محتاج إنترنت أول مرة لتحميل قارئ النصوص'))};document.head.appendChild(sc)}));
+}
+async function getWorkers(n){
+  if(workers)return workers;
+  const T=await loadTess();setStatus('تحميل قارئ النصوص (أول مرة بس)…');
+  const lp={langPath:'https://tessdata.projectnaptha.com/4.0.0_fast'};
+  const mk=async()=>{const e=await T.createWorker('eng',1,lp),a=await T.createWorker('ara',1,lp);
+    await e.setParameters({tessedit_pageseg_mode:'6'});await a.setParameters({tessedit_pageseg_mode:'11'});return {e,a}};
+  workers=await Promise.all(Array.from({length:n},mk));return workers;
+}
+const normDigits=t=>t.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
+function pickNum(text){
+  text=normDigits(text||'');
+  const lines=text.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  for(const l of lines){const m=l.match(/(?<!\d)(\d{1,3})\s*(?:\/|من|of)\s*\d{1,3}(?!\d)/i);if(m)return +m[1]}
+  for(const l of lines){const m=l.match(/^[^\dA-Za-z\u0600-\u06FF]*(\d{1,3})[^\dA-Za-z\u0600-\u06FF]*$/);if(m)return +m[1]}
+  for(const l of lines){const m=l.match(/(?:صفحة|ص|page|p)\.?\s*(\d{1,3})(?!\d)/i);if(m)return +m[1]}
+  for(const l of lines){const m=l.match(/(?<![\d.,\/-])(\d{1,3})(?![\d.,\/-])/);if(m)return +m[1]}
+  return null;
+}
+async function readNumber(w,it){
+  const c=await render(it,1800),W=c.width,H=c.height;
+  const strip=async(wk,top,h,full)=>{const r=await wk.recognize(c,{rectangle:{left:full?0:Math.round(W*.25),top:Math.round(top*H),width:full?W:Math.round(W*.5),height:Math.max(20,Math.round(h*H))}});return r.data.text};
+  let n=null;
+  for(const wk of [w.e,w.a]){
+    for(const f of [0,1]){
+      n=pickNum(await strip(wk,0.88,0.12,f));
+      if(n===null)n=pickNum(await strip(wk,0,0.12,f));
+      if(n!==null)break}
+    if(n!==null)break;
+  }
+  free(c);return n>0?n:null;
+}
+function applyOrder(){
+  items.forEach(i=>$('#grid').appendChild(i.el));upd();
+}
+function sortSelected(cmp){
+  const idx=[];items.forEach((it,i)=>{if(it.sel)idx.push(i)});
+  const picked=idx.map(i=>items[i]).map((it,k)=>({it,k}));
+  picked.sort((a,b)=>cmp(a.it,b.it)||a.k-b.k);
+  idx.forEach((i,k)=>{items[i]=picked[k].it});applyOrder();
+}
+async function orderByNumber(){
+  const l=sel();if(busy||!l.length)return;
+  const todo=l.filter(i=>i.num==null);
+  busy=true;stopReq=false;upd();
+  try{
+    if(todo.length){
+      const ws=await getWorkers(Math.min(2,todo.length)),used=new Set();let done=0,wi=0;
+      await pmap(todo,ws.length,async it=>{
+        const w=ws[wi++%ws.length];
+        const n=await readNumber(w,it);
+        it.num=n;it.numManual=false;
+        const inp=it.el.querySelector('.num');inp.value=n==null?'':n;inp.classList.toggle('auto',n!=null);
+        done++;setStatus('قراءة الأرقام '+done+' / '+todo.length);await tick();
+      });
+    }
+    sortSelected((a,b)=>(a.num==null?1e9:a.num)-(b.num==null?1e9:b.num));
+    const miss=l.filter(i=>i.num==null).length;
+    setStatus(stopReq?'اتوقف':('تم الترتيب ✓'+(miss?' ('+miss+' ورقة بدون رقم في الآخر، اكتب رقمها بإيدك وادوس الزر تاني)':'')));
+  }catch(e){console.error(e);setStatus('خطأ: '+e.message)}
+  busy=false;setTimeout(()=>setStatus(''),9000);upd();
+}
+$('#bOrder').onclick=orderByNumber;
+$('#bName').onclick=()=>{if(!busy){sortSelected((a,b)=>a.file.name.localeCompare(b.file.name,'ar',{numeric:true}));setStatus('تم الترتيب بالاسم ✓');setTimeout(()=>setStatus(''),3000)}};
+$('#bRev').onclick=()=>{if(busy)return;const idx=[];items.forEach((it,i)=>{if(it.sel)idx.push(i)});const arr=idx.map(i=>items[i]).reverse();idx.forEach((i,k)=>{items[i]=arr[k]});applyOrder()};
+
 /* ---------- in-app update (signed manifest, same scheme as the other apps) ---------- */
-const APP_VERSION='1.3';
+const APP_VERSION='1.4';
 const UPDATE_BASE='https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/paper-prep/';
 const UPDATE_PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHDbS+YTntUazHvRMe49KYgxHfi//tdsSAlAAIpDtIok9MlocU3309TBAmTJ1NkITMkKMiZAvxe5eYsOrcM3ukw==';
 $('#ver').textContent='v'+APP_VERSION;
