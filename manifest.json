@@ -1,12 +1,18 @@
 {
- "version": "3.1-test",
- "minApk": 3,
+ "version": "4.1-upd1",
+ "minApk": 4,
  "files": [
   {
-   "path": "www/upd-test.txt",
-   "size": 130,
-   "sha256": "3e1748b16bf317858d83569e095dfdf645c5936780cf0380470947990fec18cc",
-   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/upd-test.txt"
+   "path": "video/s104-v17.mp4",
+   "size": 13300503,
+   "sha256": "d3a97ac9e0b6a0cd96825f7e6d60420b4aa68faa288544a3b337d43f55b3b469",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s104-v17.mp4"
+  },
+  {
+   "path": "video/s105-v06.mp4",
+   "size": 10244976,
+   "sha256": "e881afd900e0405bb20f34f2aa21b7ab85e8861b3d1eedf59abce68af7947309",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s105-v06.mp4"
   }
  ]
 }
