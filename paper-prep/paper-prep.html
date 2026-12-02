@@ -77,39 +77,138 @@ select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background
  #printArea img{max-width:100%;max-height:272mm;object-fit:contain}
  @page{margin:8mm}
 }
+/* ===== v1.3 design ===== */
+:root{--bg:#eef1f7;--card:#fff;--ink:#162033;--mut:#6a7487;--line:#e2e7f0;--pri:#2f5bff;--pri2:#1d44d8;--ok:#0f9d58;--warn:#c2410c;--shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.07)}
+body{background:radial-gradient(1200px 500px at 90% -10%,#dfe7ff 0,transparent 60%),var(--bg);font-family:"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#16224a,#2f5bff);border:0;padding:16px 32px;gap:14px;color:#fff;box-shadow:0 4px 20px rgba(30,50,120,.25)}
+header .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:22px}
+header h1{font-size:21px;margin:0}
+header .ttl span{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+header .hr{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+header #ver{font-size:12px;opacity:.75;direction:ltr}
+header #updMsg{font-size:12.5px;color:#dbe5ff}
+header button.sm{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff}
+header button.sm:hover:not(:disabled){background:rgba(255,255,255,.28);border-color:#fff}
+header #updMsg button.pri{background:#fff;color:var(--pri);border-color:#fff}
+main{padding:22px 32px 70px}
+button{border-radius:10px;transition:.12s}
+button.pri{background:linear-gradient(180deg,#4570ff,#2f5bff);border-color:#2a52e6;box-shadow:0 2px 8px rgba(47,91,255,.3)}
+button.pri:hover:not(:disabled){background:linear-gradient(180deg,#3a63f5,#2349d6)}
+#welcome{background:linear-gradient(120deg,#ffffff,#eef3ff);border:1px solid #d7e1ff;color:var(--ink);border-radius:18px;padding:16px 22px;margin-bottom:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+#welcome .wi{font-size:30px}
+#welcome .wt{flex:1}
+#welcome .w1{font-size:22px;font-weight:800;color:#1b3bb8}
+#welcome .w2{font-size:13.5px;color:var(--mut);margin-top:3px}
+#welcome button{background:#fff}
+#drop{border:2px dashed #aebbe0;border-radius:18px;background:rgba(255,255,255,.7);padding:26px;box-shadow:none}
+#drop:hover{border-color:var(--pri);background:#fff}
+#drop .di{font-size:34px;margin-bottom:4px}
+#drop b{font-size:18px}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-top:16px;position:sticky;top:8px;z-index:6}
+#panel .top{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+#panel .top .sel{display:flex;gap:8px;align-items:center}
+#panel .top .stat{display:flex;gap:10px;align-items:center;margin-inline-start:auto}
+#panel .top #pToggle{margin-inline-start:0}
+#status{font-size:13px;color:var(--warn);font-weight:600}
+#count{font-size:13px;color:var(--mut);margin-inline-start:6px}
+button.stop{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.pgrid{display:grid;grid-template-columns:1fr 1.7fr 1.1fr;gap:0}
+.pc{padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-inline-start:1px solid var(--line)}
+.pc:first-child{border-inline-start:0}
+.pt{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.pt i{width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pt small{font-weight:400;color:var(--mut);font-size:12px}
+.hint{font-size:12px;color:var(--mut)}
+.f{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.f input[type=range]{flex:1;accent-color:var(--pri)}
+.ex{display:flex;gap:10px;flex-wrap:wrap}
+.ex .f{flex:1;flex-direction:column;align-items:stretch;gap:4px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prow2{display:flex;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chip{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;gap:0 9px;text-align:start;padding:8px 10px;border-radius:12px;align-items:center}
+.chip .sw{grid-row:1/3;width:34px;height:34px;border-radius:9px;border:1px solid rgba(0,0,0,.12)}
+.chip b{font-size:13px}
+.chip em{font-style:normal;font-size:11px;color:var(--mut);line-height:1.3}
+.chip.on{border-color:var(--pri);background:#eef2ff;box-shadow:inset 0 0 0 1px var(--pri)}
+.s-natural{background:linear-gradient(135deg,#f6f1e3 0 50%,#3c4a8a 50%)}
+.s-vivid{background:linear-gradient(135deg,#fff 0 30%,#ff3b5c 30% 55%,#2f6bff 55% 80%,#16c47f 80%)}
+.s-doc{background:linear-gradient(135deg,#fff 0 55%,#1f2b6b 55%)}
+.s-photo{background:linear-gradient(135deg,#f2d9b8,#8bb4d6)}
+.s-gray{background:linear-gradient(135deg,#fff,#777)}
+.s-hc{background:linear-gradient(135deg,#fff 0 50%,#000 50%)}
+.s-bw{background:repeating-linear-gradient(90deg,#fff 0 4px,#000 4px 8px)}
+#pbody.hide{display:none}
+#grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:20px}
+.item{border:2px solid transparent;border-radius:18px;box-shadow:var(--shadow);transition:.15s}
+.item:hover{transform:translateY(-2px)}
+.item.sel{border-color:var(--pri)}
+.thumb{background:repeating-conic-gradient(#e9edf5 0 25%,#f6f8fc 0 50%) 0 0/16px 16px;height:240px}
+.thumb img{max-width:92%;max-height:92%;object-fit:contain;box-shadow:0 3px 14px rgba(20,30,60,.3);border-radius:2px}
+.meta{padding:12px 14px 2px}
+.acts{padding:8px 12px 14px}
+.acts button{flex:1;white-space:nowrap}
+.tag{background:#e6f6ee;color:var(--ok)}
+.tag.e{background:#eaf0ff;color:var(--pri)}
+#empty{padding:50px 0;font-size:14px}
+@media(max-width:1000px){.pgrid{grid-template-columns:1fr}.pc{border-inline-start:0;border-top:1px solid var(--line)}.pc:first-child{border-top:0}}
+header #updMsg{background:#fff;padding:4px 12px;border-radius:99px}
+header #updMsg:empty{display:none}
+#panel{position:static}#panel.col{position:sticky}
+#panel .top .stat{margin-inline-start:auto}
+#bPdf2,#bZip2{margin-inline-start:0}
 </style>
 </head>
 <body>
-<header><h1>مجهّز الورق للطباعة</h1><span>قص تلقائي للمسافات الزايدة حول الورقة + توضيح اختياري + تحميل / PDF / طباعة. كل شيء بيتم على جهازك ولا يُرفع أي حاجة.</span><div style="margin-inline-start:auto;display:flex;gap:10px;align-items:center"><span id="updMsg" style="font-size:13px;color:var(--mut)"></span><span id="ver" style="font-size:12px;color:var(--mut);direction:ltr"></span><button id="bUpd" class="sm">⟳ التحقق من تحديث</button></div></header>
+<header>
+ <div class="logo">✂</div>
+ <div class="ttl"><h1>مجهّز الورق للطباعة</h1><span>قص تلقائي، توضيح بألوان، PDF وZIP. كل شيء على جهازك ولا يُرفع أي حاجة.</span></div>
+ <div class="hr"><span id="updMsg"></span><span id="ver"></span><button id="bUpd" class="sm">⟳ التحقق من تحديث</button></div>
+</header>
 <main>
- <div id="welcome" style="background:linear-gradient(135deg,#1f5eff,#5b8cff);color:#fff;border-radius:14px;padding:16px 22px;margin-bottom:14px;display:flex;align-items:center;gap:12px"><span style="font-size:26px">👋</span><div style="flex:1"><div style="font-size:21px;font-weight:700">أهلا يا ابراهيم</div><div style="font-size:13px;opacity:.9;margin-top:2px">ضيف صورك وهتتقص تلقائي، ووضّحها لو محتاج، وبعدين نزّلها PDF أو ZIP.</div></div><button id="welcomeX" class="sm" style="background:rgba(255,255,255,.2);border-color:transparent;color:#fff">✕</button></div>
- <div id="drop"><b>اسحب الصور هنا أو اضغط لاختيارها</b><p>بدون حد للعدد: ألف صورة أو أكتر مرة واحدة (JPG / PNG / WebP). كل شيء بيتم على جهازك.</p></div>
+ <div id="welcome"><span class="wi">👋</span><div class="wt"><div class="w1">أهلا يا ابراهيم</div><div class="w2">ضيف صورك وهتتقص تلقائي، ووضّحها بالشكل اللي يعجبك، وبعدين نزّلها PDF أو ZIP.</div></div><button id="welcomeX" class="sm">✕</button></div>
+ <div id="drop"><div class="di">🖼</div><b>اسحب الصور هنا أو اضغط لاختيارها</b><p>بدون حد للعدد: ألف صورة أو أكتر مرة واحدة (JPG / PNG / WebP)</p></div>
  <input id="file" type="file" accept="image/*" multiple hidden>
 
- <div class="bar">
-  <button id="bAll">تحديد الكل</button>
-  <button id="bNone">إلغاء التحديد</button>
-  <span id="count">0 صورة</span>
-  <div class="sep"></div>
-  <button id="bCrop" class="pri">✂ قص تلقائي للمحدد</button>
-  <button id="bEnh" class="pri">✨ توضيح الورق للمحدد</button>
-  <button id="bReset">↺ رجوع للأصل</button>
-  <div class="sep"></div>
-  <button id="bZip">🗜 تحميل الكل ZIP</button>
-  <button id="bJpg">⬇ صور منفردة</button>
-  <button id="bPdf">📄 ملف PDF</button>
-  <button id="bPrint">🖨 طباعة</button>
-  <button id="bStop" class="sm" style="display:none;background:#fee2e2;border-color:#fca5a5;color:#b91c1c">⏹ إيقاف</button>
-  <span id="status"></span>
- </div>
- <div class="bar" style="position:static;margin-top:10px">
-  <label class="f">هامش حول الكلام: <input id="pad" type="range" min="0" max="10" step="0.5" value="2"> <b id="padv">2%</b></label>
-  <label class="f"><input type="checkbox" id="auto" checked> قص تلقائي أول ما أضيف الصور</label>
-  <label class="f">نوع التوضيح: <select id="mode"><option value="color">ملوّن</option><option value="gray">رمادي</option><option value="bw">أبيض وأسود (مستند)</option></select></label>
-  <label class="f">جودة الـ PDF: <select id="pq"><option value="high">عالية (أكبر حجم)</option><option value="mid" selected>متوسطة</option><option value="low">منخفضة</option><option value="min">أقل حجم</option></select></label>
-  <label class="f"><input type="checkbox" id="zpdf"> ضغط الـ PDF (حجم أصغر)</label>
-  <label class="f">صفحة PDF: <select id="pg"><option value="a4">A4 (الصورة في النص)</option><option value="fit">بنفس مقاس الصورة</option></select></label>
- </div>
+ <section id="panel">
+  <div class="prow top">
+   <div class="sel"><button id="bAll" class="sm">تحديد الكل</button><button id="bNone" class="sm">إلغاء التحديد</button><span id="count">0 صورة</span></div>
+   <div class="stat"><button id="bStop" class="sm stop" style="display:none">⏹ إيقاف</button><span id="status"></span></div>
+   <button id="bPdf2" class="sm pri">📄 PDF</button><button id="bZip2" class="sm">🗜 ZIP</button><button id="pToggle" class="sm">إخفاء الأدوات ▴</button>
+  </div>
+  <div id="pbody">
+  <div class="pgrid">
+   <div class="pc">
+    <div class="pt"><i>1</i>القص</div>
+    <button id="bCrop" class="pri">✂ قص تلقائي للمحدد</button>
+    <label class="f">هامش حول الكلام <input id="pad" type="range" min="0" max="10" step="0.5" value="2"><b id="padv">2%</b></label>
+    <label class="f"><input type="checkbox" id="auto" checked> قص تلقائي أول ما أضيف الصور</label>
+    <div class="hint">للقص بإيدك اضغط "قص يدوي" تحت أي صورة.</div>
+   </div>
+   <div class="pc wide">
+    <div class="pt"><i>2</i>التوضيح <small>اختار الشكل، وبيتطبّق على الصور المحددة</small></div>
+    <input type="hidden" id="mode" value="natural">
+    <div class="chips">
+     <button class="chip on" data-m="natural"><span class="sw s-natural"></span><b>طبيعي</b><em>ألوان أصلية وورقة أنضف</em></button>
+     <button class="chip" data-m="vivid"><span class="sw s-vivid"></span><b>ألوان زاهية</b><em>ألوان أقوى وأوضح</em></button>
+     <button class="chip" data-m="doc"><span class="sw s-doc"></span><b>مستند ملوّن</b><em>ورقة بيضاء وحبر غامق</em></button>
+     <button class="chip" data-m="photo"><span class="sw s-photo"></span><b>صورة</b><em>تحسين لطيف يحافظ على الشكل</em></button>
+     <button class="chip" data-m="gray"><span class="sw s-gray"></span><b>رمادي</b><em>أبيض وأسود بدرجات</em></button>
+     <button class="chip" data-m="hc"><span class="sw s-hc"></span><b>تباين عالي</b><em>كتابة أغمق للطباعة</em></button>
+     <button class="chip" data-m="bw"><span class="sw s-bw"></span><b>أبيض وأسود</b><em>نص حاد، أخف حبر</em></button>
+    </div>
+    <div class="prow2"><button id="bEnh" class="pri">✨ توضيح/إلغاء للمحدد</button><button id="bReset">↺ رجوع للأصل</button></div>
+   </div>
+   <div class="pc">
+    <div class="pt"><i>3</i>التصدير</div>
+    <div class="ex"><label class="f">جودة PDF <select id="pq"><option value="high">عالية (أكبر حجم)</option><option value="mid" selected>متوسطة</option><option value="low">منخفضة</option><option value="min">أقل حجم</option></select></label>
+    <label class="f">الصفحة <select id="pg"><option value="a4">A4 (الصورة في النص)</option><option value="fit">بنفس مقاس الصورة</option></select></label></div>
+    <label class="f"><input type="checkbox" id="zpdf"> ضغط الـ PDF (حجم أصغر)</label>
+    <div class="btns"><button id="bPdf" class="pri">📄 PDF</button><button id="bZip">🗜 ZIP</button><button id="bJpg">⬇ منفردة</button><button id="bPrint">🖨 طباعة</button></div>
+   </div>
+  </div>
+  </div>
+ </section>
  <div id="grid"></div>
  <div id="empty">لسه ما اخترتش صور.</div>
 </main>
@@ -244,49 +343,80 @@ function detectCrop(c,padPct){
 function enhance(c,mode){
   const W=c.width,H=c.height,ctx=c.getContext('2d',{willReadFrequently:true});
   const id=ctx.getImageData(0,0,W,H),d=id.data;
-  const bs=Math.max(6,Math.round(Math.max(W,H)/140));
-  const bw=Math.ceil(W/bs),bh=Math.ceil(H/bs);
-  let bg=new Float32Array(bw*bh*3);
-  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
-    let r=0,gg=0,b=0;
-    const ye=Math.min(H,(by+1)*bs),xe=Math.min(W,(bx+1)*bs);
-    for(let y=by*bs;y<ye;y++){let p=(y*W+bx*bs)*4;for(let x=bx*bs;x<xe;x++,p+=4){if(d[p]>r)r=d[p];if(d[p+1]>gg)gg=d[p+1];if(d[p+2]>b)b=d[p+2]}}
-    const k=(by*bw+bx)*3;bg[k]=r;bg[k+1]=gg;bg[k+2]=b;
+  if(mode==='color')mode='natural';
+  const P0={natural:{hi:238,g:1.15,sat:1,sh:.28},vivid:{hi:232,g:1.05,sat:1.55,sh:.3},doc:{hi:214,g:1.4,sat:1.1,sh:.4},photo:{hi:250,g:1,sat:1.12,sh:.15,mix:.55},gray:{hi:238,g:1.15,sat:0,sh:.28},hc:{hi:224,g:1.65,sat:0,sh:.3},bw:{hi:238,g:1,sat:0,sh:0}};
+  const P=P0[mode]||P0.natural,orig=P.mix?new Uint8ClampedArray(d):null;
+  // --- 1) illumination estimate (luminance only, so colours keep their hue) ---
+  const bs=Math.max(6,Math.round(Math.max(W,H)/110));
+  const bw=Math.ceil(W/bs),bh=Math.ceil(H/bs),nb=bw*bh;
+  const blockMax=(wantColor)=>{
+    const mx=new Float32Array(nb),col=wantColor?new Float32Array(nb*3):null;
+    for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+      let m=-1,cr=0,cg=0,cb=0;const ye=Math.min(H,(by+1)*bs),xe=Math.min(W,(bx+1)*bs);
+      for(let y=by*bs;y<ye;y++){let p=(y*W+bx*bs)*4;for(let x=bx*bs;x<xe;x++,p+=4){const l=d[p]*0.299+d[p+1]*0.587+d[p+2]*0.114;if(l>m){m=l;cr=d[p];cg=d[p+1];cb=d[p+2]}}}
+      const k=by*bw+bx;mx[k]=m;if(col){col[k*3]=cr;col[k*3+1]=cg;col[k*3+2]=cb}}
+    return{mx,col};
+  };
+  const pct=(arr,q)=>{const t=Array.from(arr).sort((a,b)=>a-b);return t[Math.min(t.length-1,Math.floor(t.length*q))]};
+  // white balance: median colour of the trusted (paper-bright) blocks
+  let B=blockMax(true);
+  const ref0=pct(B.mx,0.9),tr0=[];for(let k=0;k<nb;k++)if(B.mx[k]>=ref0*0.8)tr0.push(k);
+  if(tr0.length>=4){
+    const med=ch=>{const v=tr0.map(k=>B.col[k*3+ch]).sort((a,b)=>a-b);return v[v.length>>1]};
+    const wr=med(0),wg=med(1),wb=med(2),T=(wr+wg+wb)/3,cl=g=>Math.max(0.75,Math.min(1.35,g));
+    const gr=cl(T/Math.max(1,wr)),gg=cl(T/Math.max(1,wg)),gb=cl(T/Math.max(1,wb));
+    if(Math.abs(gr-1)+Math.abs(gg-1)+Math.abs(gb-1)>0.02)
+      for(let i=0;i<d.length;i+=4){const r=d[i]*gr,g=d[i+1]*gg,b=d[i+2]*gb;d[i]=r>255?255:r;d[i+1]=g>255?255:g;d[i+2]=b>255?255:b}
   }
-  // blur background (2 passes of 5x5 box) so text blocks don't leave holes
-  const blur=src=>{const o=new Float32Array(src.length);
-    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)for(let ch=0;ch<3;ch++){let s=0,cn=0;
-      for(let j=-2;j<=2;j++){const yy=y+j;if(yy<0||yy>=bh)continue;for(let i=-2;i<=2;i++){const xx=x+i;if(xx<0||xx>=bw)continue;s+=src[(yy*bw+xx)*3+ch];cn++}}
-      o[(y*bw+x)*3+ch]=s/cn}return o};
-  bg=blur(blur(bg));
+  // trusted blocks = paper (bright); coloured/dark areas are filled in from their paper neighbours
+  B=blockMax(false);
+  const ref=Math.max(40,pct(B.mx,0.9)),num=new Float32Array(nb),den=new Float32Array(nb);
+  for(let k=0;k<nb;k++)if(B.mx[k]>=ref*0.7){num[k]=B.mx[k];den[k]=1}
+  const blur1=(src,r)=>{const t=new Float32Array(nb),o=new Float32Array(nb);
+    for(let y=0;y<bh;y++){let s=0;for(let x=-r;x<bw;x++){if(x+r<bw)s+=src[y*bw+x+r];if(x-r-1>=0)s-=src[y*bw+x-r-1];if(x>=0)t[y*bw+x]=s}}
+    for(let x=0;x<bw;x++){let s=0;for(let y=-r;y<bh;y++){if(y+r<bh)s+=t[(y+r)*bw+x];if(y-r-1>=0)s-=t[(y-r-1)*bw+x];if(y>=0)o[y*bw+x]=s}}
+    return o};
+  let bgv=new Float32Array(nb);
+  {const num0=Float32Array.from(num),den0=Float32Array.from(den),filled=Float32Array.from(num),have=Uint8Array.from(den0.map(v=>v>0?1:0));
+   for(let R=2;R<=Math.max(bw,bh)*2;R*=2){
+     const sn=blur1(num0,R),sd=blur1(den0,R);
+     for(let k=0;k<nb;k++)if(!have[k]&&sd[k]>=1){filled[k]=sn[k]/sd[k];have[k]=1}
+   }
+   for(let k=0;k<nb;k++)if(!have[k])filled[k]=ref;
+   const cnt=blur1(new Float32Array(nb).fill(1),2),sm=blur1(filled,2);
+   for(let k=0;k<nb;k++)bgv[k]=sm[k]/cnt[k]}
+  for(let k=0;k<nb;k++)if(!(bgv[k]>20))bgv[k]=ref;
   const hist=new Uint32Array(256);
   for(let y=0;y<H;y++){
     const fy=Math.min(bh-1,Math.max(0,y/bs-0.5)),y0=Math.floor(fy),y1=Math.min(bh-1,y0+1),ty=fy-y0;
     for(let x=0;x<W;x++){
       const fx=Math.min(bw-1,Math.max(0,x/bs-0.5)),x0=Math.floor(fx),x1=Math.min(bw-1,x0+1),tx=fx-x0;
       const p=(y*W+x)*4;
-      for(let ch=0;ch<3;ch++){
-        const a=bg[(y0*bw+x0)*3+ch],b2=bg[(y0*bw+x1)*3+ch],c2=bg[(y1*bw+x0)*3+ch],e=bg[(y1*bw+x1)*3+ch];
-        const bv=(a*(1-tx)+b2*tx)*(1-ty)+(c2*(1-tx)+e*tx)*ty;
-        d[p+ch]=Math.min(255,d[p+ch]*255/Math.max(40,bv));
-      }
-      if(mode!=='color'){const l=(d[p]*299+d[p+1]*587+d[p+2]*114)/1000;d[p]=d[p+1]=d[p+2]=l}
+      const bv=(bgv[y0*bw+x0]*(1-tx)+bgv[y0*bw+x1]*tx)*(1-ty)+(bgv[y1*bw+x0]*(1-tx)+bgv[y1*bw+x1]*tx)*ty;
+      const f=255/Math.max(40,bv);
+      let r=d[p]*f,g=d[p+1]*f,b=d[p+2]*f;
+      if(P.sat===0){const l=r*0.299+g*0.587+b*0.114;r=g=b=l}
+      d[p]=r>255?255:r;d[p+1]=g>255?255:g;d[p+2]=b>255?255:b;
       hist[(d[p]*299+d[p+1]*587+d[p+2]*114)/1000|0]++;
     }
   }
-  // levels
+  // levels (per style)
   const tot=W*H;let acc=0,lo=0;for(let i=0;i<256;i++){acc+=hist[i];if(acc>tot*0.004){lo=i;break}}
-  lo=Math.min(lo,150);const hi=238;
+  lo=Math.min(lo,150);const hi=P.hi;
   const lut=new Uint8Array(256);
   for(let i=0;i<256;i++){
     let v=(i-lo)/(hi-lo);v=Math.max(0,Math.min(1,v));
     if(mode==='bw'){v=Math.max(0,Math.min(1,(v-0.50)/0.22));v=v*v*(3-2*v)}
-    else v=Math.pow(v,1.15);
+    else v=Math.pow(v,P.g);
     lut[i]=Math.round(v*255);
   }
-  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
-  if(mode!=='bw'){ // light sharpen
-    const src=new Uint8ClampedArray(d),a=0.28;
+  for(let i=0;i<d.length;i+=4){
+    let r=lut[d[i]],g=lut[d[i+1]],b=lut[d[i+2]];
+    if(P.sat!==0&&P.sat!==1){const l=r*0.299+g*0.587+b*0.114;r=l+(r-l)*P.sat;g=l+(g-l)*P.sat;b=l+(b-l)*P.sat}
+    if(orig){const m=P.mix;r=r*m+orig[i]*(1-m);g=g*m+orig[i+1]*(1-m);b=b*m+orig[i+2]*(1-m)}
+    d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=b<0?0:b>255?255:b}
+  if(P.sh>0){ // sharpen
+    const src=new Uint8ClampedArray(d),a=P.sh;
     for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const p=(y*W+x)*4;
       for(let ch=0;ch<3;ch++){const q=p+ch;
         const v=src[q]*(1+4*a)-a*(src[q-4]+src[q+4]+src[q-W*4]+src[q+W*4]);d[q]=v<0?0:v>255?255:v}}
@@ -296,6 +426,7 @@ function enhance(c,mode){
 
 /* ---------- pipeline ---------- */
 const DET=1000;
+const STYLE_NAMES={natural:'طبيعي',vivid:'زاهي',doc:'مستند ملوّن',photo:'صورة',gray:'رمادي',hc:'تباين عالي',bw:'أبيض وأسود'};
 let busy=false,stopReq=false;
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const free=c=>{if(c){c.width=c.height=0}};
@@ -309,7 +440,7 @@ function fitCanvas(c,max){
 async function render(it,cap){
   let c=await decode(it.file,cap);
   const d=sub(c,it.rect);if(d!==c)free(c);c=d;
-  if(it.enh)c=enhance(c,$('#mode').value);
+  if(it.enh)c=enhance(c,it.mode||$('#mode').value);
   return c;
 }
 async function pmap(list,n,fn){
@@ -331,7 +462,7 @@ async function refresh(it,base){
   const fit=fitCanvas(t,it.enh?700:420);
   if(fit!==t&&t!==c)free(t);
   t=fit;
-  if(it.enh){if(t===c)t=clone(c);enhance(t,$('#mode').value)}
+  if(it.enh){if(t===c)t=clone(c);enhance(t,it.mode||$('#mode').value)}
   const out=fitCanvas(t,420);
   const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',0.82));
   const old=it.url;it.url=URL.createObjectURL(blob);
@@ -339,7 +470,7 @@ async function refresh(it,base){
   if(out!==t)free(out);if(t!==c)free(t);if(!base)free(c);
   const full=it.dim,k=it.rect?{w:Math.round(full.w*it.rect.w),h:Math.round(full.h*it.rect.h)}:full;
   it.el.querySelector('.sz').textContent=(it.rect?full.w+'×'+full.h+' ← '+k.w+'×'+k.h:full.w+'×'+full.h)+' px';
-  it.el.querySelector('.tags').innerHTML=(it.rect?'<span class="tag">تم القص</span>':'')+(it.enh?'<span class="tag e">موضّحة</span>':'');
+  it.el.querySelector('.tags').innerHTML=(it.rect?'<span class="tag">تم القص</span>':'')+(it.enh?'<span class="tag e">'+(STYLE_NAMES[it.mode||$('#mode').value]||'موضّحة')+'</span>':'');
   const be=it.el.querySelector('.bE');be.classList.toggle('on',it.enh);be.textContent=it.enh?'✓ موضّحة':'توضيح';
 }
 function mkItem(f){
@@ -374,7 +505,7 @@ function upd(){
   const s=items.filter(i=>i.sel).length;
   $('#count').textContent=items.length+' صورة، المحدد '+s;
   $('#empty').style.display=items.length?'none':'';
-  for(const b of ['#bCrop','#bEnh','#bReset','#bJpg','#bZip','#bPdf','#bPrint'])$(b).disabled=!s||busy;
+  for(const b of ['#bPdf2','#bZip2','#bCrop','#bEnh','#bReset','#bJpg','#bZip','#bPdf','#bPrint'])$(b).disabled=!s||busy;
   $('#bStop').style.display=busy?'':'none';
 }
 async function run(list,act){
@@ -382,7 +513,7 @@ async function run(list,act){
     if(act==='crop'){const c=await decode(it.file,DET);const r=detectCrop(c,+$('#pad').value);
       it.rect=(r.mode==='none'||(r.w>0.985&&r.h>0.985))?null:{x:r.x,y:r.y,w:r.w,h:r.h};await refresh(it,c);free(c)}
     else if(act==='enh'){it.enh=!it.enh;await refresh(it)}
-    else if(act==='reset'){it.rect=null;it.enh=false;await refresh(it)}
+    else if(act==='reset'){it.rect=null;it.enh=false;it.mode=null;await refresh(it)}
   },act==='crop'?'قص':act==='enh'?'توضيح':'رجوع',act==='enh'?2:4);
 }
 const sel=()=>items.filter(i=>i.sel);
@@ -593,13 +724,22 @@ $('#bCrop').onclick=()=>run(sel(),'crop');
 $('#bEnh').onclick=bulkEnh;
 $('#bReset').onclick=()=>run(sel(),'reset');
 $('#bJpg').onclick=exportJpgs;$('#bZip').onclick=exportZip;$('#bPdf').onclick=exportPdf;$('#bPrint').onclick=doPrint;
+$('#bPdf2').onclick=exportPdf;$('#bZip2').onclick=exportZip;
 $('#bStop').onclick=()=>{stopReq=true;setStatus('جاري الإيقاف…')};
 $('#pad').oninput=e=>$('#padv').textContent=e.target.value+'%';
-$('#mode').onchange=()=>work(items.filter(i=>i.enh),it=>refresh(it),'تحديث',2);
+$('#mode').onchange=()=>work(items.filter(i=>i.enh&&!i.mode),it=>refresh(it),'تحديث',2);
+function pickStyle(m){
+  $('#mode').value=m;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m===m));
+  const l=sel();
+  if(l.length)work(l,async it=>{it.mode=m;it.enh=true;await refresh(it)},'توضيح',2);
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>pickStyle(c.dataset.m));
 $('#welcomeX').onclick=()=>$('#welcome').remove();
+$('#pToggle').onclick=()=>{const h=$('#pbody').classList.toggle('hide');$('#panel').classList.toggle('col',h);$('#pToggle').textContent=h?'إظهار الأدوات ▾':'إخفاء الأدوات ▴'};
 
 /* ---------- in-app update (signed manifest, same scheme as the other apps) ---------- */
-const APP_VERSION='1.2';
+const APP_VERSION='1.3';
 const UPDATE_BASE='https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/paper-prep/';
 const UPDATE_PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHDbS+YTntUazHvRMe49KYgxHfi//tdsSAlAAIpDtIok9MlocU3309TBAmTJ1NkITMkKMiZAvxe5eYsOrcM3ukw==';
 $('#ver').textContent='v'+APP_VERSION;
