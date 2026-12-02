@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "notes": "حلقتين جداد من محاضرات الفقي (صوت) بدون إنترنت",
+ "files": [
+  {
+   "path": "content.json",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/hd/content.json",
+   "sha256": "8d938e2ee3d0d75eb8908c8f2e6e417b31e3af0d614494320465f5e7af12ed54",
+   "size": 491
+  },
+  {
+   "path": "audio/x01.mp3",
+   "url": "https://dts.podtrac.com/redirect.mp3/api.spreaker.com/download/episode/53155600/11.mp3",
+   "sha256": null,
+   "size": 13549263
+  },
+  {
+   "path": "audio/x02.mp3",
+   "url": "https://dts.podtrac.com/redirect.mp3/api.spreaker.com/download/episode/53155597/12.mp3",
+   "sha256": null,
+   "size": 13691578
+  }
+ ]
+}
