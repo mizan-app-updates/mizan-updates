@@ -131,7 +131,44 @@ function sub(c,r){ // normalized rect -> new canvas
 }
 
 /* ---------- auto crop: removes only the empty area around the paper, never text ---------- */
+function detectPaper(c){
+  const S=360,sc=Math.min(1,S/Math.max(c.width,c.height));
+  const w=Math.max(8,Math.round(c.width*sc)),h=Math.max(8,Math.round(c.height*sc));
+  const t=document.createElement('canvas');t.width=w;t.height=h;
+  const tx=t.getContext('2d',{willReadFrequently:true});tx.imageSmoothingQuality='high';tx.drawImage(c,0,0,w,h);
+  const d=tx.getImageData(0,0,w,h).data,n=w*h;
+  const L=new Float32Array(n);for(let i=0;i<n;i++)L[i]=(d[i*4]*299+d[i*4+1]*587+d[i*4+2]*114)/1000;
+  // paper colour = median colour of the bright half of the central area (text is dark so it drops out)
+  const idx=[];for(let y=Math.floor(h*0.3);y<h*0.7;y++)for(let x=Math.floor(w*0.3);x<w*0.7;x++)idx.push(y*w+x);
+  const ls=idx.map(i=>L[i]).sort((a,b)=>a-b),med=ls[ls.length>>1];
+  const br=idx.filter(i=>L[i]>=med);
+  const med3=ch=>{const v=br.map(i=>d[i*4+ch]).sort((a,b)=>a-b);return v[v.length>>1]};
+  const pr=med3(0),pg=med3(1),pb=med3(2),ps=Math.max(1,pr+pg+pb),pl=Math.max(30,(pr*299+pg*587+pb*114)/1000);
+  const cr=pr/ps,cg=pg/ps;
+  let m=new Uint8Array(n);
+  for(let i=0;i<n;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],s=Math.max(1,r+g+b),q=L[i]/pl;
+    if(q>0.38&&q<1.8&&Math.abs(r/s-cr)+Math.abs(g/s-cg)<0.075)m[i]=1}
+  // close small gaps (text, creases): dilate then erode
+  const R=Math.max(3,Math.round(Math.min(w,h)*0.014));
+  const pass=(src,mx)=>{const tmp=new Uint8Array(n),o=new Uint8Array(n);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=mx?0:1;for(let k=-R;k<=R;k++){const xx=x+k;if(xx<0||xx>=w){if(!mx)v=0;continue}const q=src[y*w+xx];if(mx?q:!q){v=mx?1:0;break}}tmp[y*w+x]=v}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=mx?0:1;for(let k=-R;k<=R;k++){const yy=y+k;if(yy<0||yy>=h){if(!mx)v=0;continue}const q=tmp[yy*w+x];if(mx?q:!q){v=mx?1:0;break}}o[y*w+x]=v}
+    return o};
+  m=pass(pass(m,true),false);
+  // largest connected region
+  const lab=new Int32Array(n);let best=0,bestN=0,id=0,bb=null;const st=new Int32Array(n);
+  for(let i=0;i<n;i++){if(!m[i]||lab[i])continue;id++;let sp=0,cnt=0,x0=w,x1=0,y0=h,y1=0;st[sp++]=i;lab[i]=id;
+    while(sp){const q=st[--sp],x=q%w,y=(q/w)|0;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const k=yy*w+xx;if(m[k]&&!lab[k]){lab[k]=id;st[sp++]=k}}}
+    if(cnt>bestN){bestN=cnt;best=id;bb={x0,x1,y0,y1}}}
+  if(!bb||bestN<n*0.10||bestN>n*0.96)return null;
+  const e=Math.max(2,Math.round(Math.min(w,h)*0.012));
+  const x0=Math.max(0,bb.x0-e),y0=Math.max(0,bb.y0-e),x1=Math.min(w-1,bb.x1+e),y1=Math.min(h-1,bb.y1+e);
+  if((x1-x0+1)>w*0.985&&(y1-y0+1)>h*0.985)return null;
+  return{x:x0/w,y:y0/h,w:(x1-x0+1)/w,h:(y1-y0+1)/h,mode:'paper'};
+}
 function detectCrop(c,padPct){
+  const pp=detectPaper(c);if(pp)return pp;
   const S=900,sc=Math.min(1,S/Math.max(c.width,c.height));
   const w=Math.max(2,Math.round(c.width*sc)),h=Math.max(2,Math.round(c.height*sc));
   const t=document.createElement('canvas');t.width=w;t.height=h;
@@ -397,7 +434,7 @@ $('#pad').oninput=e=>$('#padv').textContent=e.target.value+'%';
 $('#mode').onchange=async()=>{for(const i of items)if(i.enh)await refresh(i)};
 
 /* ---------- in-app update (signed manifest, same scheme as the other apps) ---------- */
-const APP_VERSION='1.0';
+const APP_VERSION='1.1';
 const UPDATE_BASE='https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/paper-prep/';
 const UPDATE_PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHDbS+YTntUazHvRMe49KYgxHfi//tdsSAlAAIpDtIok9MlocU3309TBAmTJ1NkITMkKMiZAvxe5eYsOrcM3ukw==';
 $('#ver').textContent='v'+APP_VERSION;
