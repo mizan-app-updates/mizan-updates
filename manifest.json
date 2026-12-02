@@ -1,18 +1,30 @@
 {
- "version": "4.1-upd1",
+ "version": "4.2-upd2",
  "minApk": 4,
  "files": [
   {
-   "path": "video/s104-v17.mp4",
-   "size": 13300503,
-   "sha256": "d3a97ac9e0b6a0cd96825f7e6d60420b4aa68faa288544a3b337d43f55b3b469",
-   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s104-v17.mp4"
+   "path": "video/s104-v20.mp4",
+   "size": 13692562,
+   "sha256": "6ddc2c54bf11dc5ae94fd48768738a5a677bea192351dc93d5f423561e3edcdb",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s104-v20.mp4"
   },
   {
-   "path": "video/s105-v06.mp4",
-   "size": 10244976,
-   "sha256": "e881afd900e0405bb20f34f2aa21b7ab85e8861b3d1eedf59abce68af7947309",
-   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s105-v06.mp4"
+   "path": "video/s104-v23.mp4",
+   "size": 12892357,
+   "sha256": "3726640de5fa38d0b62b732eef794b1ba277d57fc1d8572523b6854da3c24b7f",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s104-v23.mp4"
+  },
+  {
+   "path": "video/s104-v26.mp4",
+   "size": 13654275,
+   "sha256": "c28611ea087476765e14ac9cd37ea95d749ef691925ce892b54841a91f81d637",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s104-v26.mp4"
+  },
+  {
+   "path": "video/s105-v07.mp4",
+   "size": 14888953,
+   "sha256": "4fc6bd0929ef88dc1bad3f9796d977f0043fdff8f53915ab745aeb50c5f76df3",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/s105-v07.mp4"
   }
  ]
 }
