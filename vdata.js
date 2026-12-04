@@ -2,10 +2,56 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
 
 /* ===== MIZAN gate: login + student registration + welcome (web layer only) ===== */
 (function(){
-  var TRIAL_USER = 'mizan';
-  var TRIAL_PASS = 'mizan2026';
+  /* credentials are stored as SHA-256(salt|user:pass); no plaintext account data in this file */
+  var SALT = 'MIZAN#2026#v45#k7q';
+  var H_OWNER   = '76a64d8301bf5bf8c0ea86fc062475f84c98bc5ccdeaa05d293c07c3603ef8b9';
+  var H_STUDENT = '7dcc5c28c96aaa12aaf71ee0d14f08a2b960e6a334bee9a660f0e594a857bec0';
+  function sha256(ascii){
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var mp=Math.pow, mw=mp(2,32), out='', words=[], len=ascii.length*8;
+    var h=sha256.h=sha256.h||[], k=sha256.k=sha256.k||[], pc=k.length, comp={};
+    for(var c=2; pc<64; c++){
+      if(!comp[c]){
+        for(var i=0;i<313;i+=c) comp[i]=c;
+        h[pc]=(mp(c,.5)*mw)|0;
+        k[pc++]=(mp(c,1/3)*mw)|0;
+      }
+    }
+    ascii+='\x80';
+    while(ascii.length%64-56) ascii+='\x00';
+    for(i=0;i<ascii.length;i++){
+      var j=ascii.charCodeAt(i);
+      if(j>>8) return '';
+      words[i>>2]|=j<<((3-i)%4)*8;
+    }
+    words[words.length]=(len/mw)|0;
+    words[words.length]=len;
+    for(j=0;j<words.length;){
+      var w=words.slice(j,j+=16), old=h;
+      h=h.slice(0,8);
+      for(i=0;i<64;i++){
+        var w15=w[i-15], w2=w[i-2], a=h[0], e=h[4];
+        var t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^((~e)&h[6]))+k[i]
+          + (w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+        var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+        h=[(t1+t2)|0].concat(h);
+        h[4]=(h[4]+t1)|0;
+      }
+      for(i=0;i<8;i++) h[i]=(h[i]+old[i])|0;
+    }
+    for(i=0;i<8;i++) for(j=3;j+1;j--){ var b=(h[i]>>(j*8))&255; out+=((b<16)?'0':'')+b.toString(16); }
+    return out;
+  }
+  function credType(u,p){
+    try{
+      var h = sha256(SALT+'|'+String(u).toLowerCase()+':'+String(p));
+      if(h && h===H_OWNER) return 'owner';
+      if(h && h===H_STUDENT) return 'student';
+    }catch(e){}
+    return null;
+  }
   var OWNER_WA   = '201225577532';
-  var K_AUTH = 'mizan_auth_v1', K_STU = 'mizan_student_v1';
+  var K_AUTH = 'mz_sess_v1', K_STU = 'mz_rec_v1';
 
   /* --- boot confirmation: the native side wipes files/upd on the next launch unless the
          loaded page calls NativeUpd.ok() to clear the .booting marker. The stock page never
@@ -17,8 +63,15 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
   /* self-heal: if localStorage claims an applied update but the files are gone, forget it
      so the update screen re-downloads instead of saying "you are on the latest version" */
   try{
-    var _u = readJ('mizan_upd');
-    if(_u && _u.files && window.NativeUpd && typeof NativeUpd.has==='function' && !NativeUpd.has('www/index.html')){ del('mizan_upd'); }
+    if(window.NativeUpd && typeof NativeUpd.has==='function' && !NativeUpd.has('www/index.html')){
+      var _k = null;
+      for(var _i=0;_i<localStorage.length;_i++){
+        var _key=localStorage.key(_i), _val=null;
+        try{ _val=JSON.parse(localStorage.getItem(_key)); }catch(e2){ continue; }
+        if(_val && _val.files && typeof _val.ver==='string'){ _k=_key; break; }
+      }
+      if(_k){ del(_k); }
+    }
   }catch(e){}
 
   var mem = {};
@@ -84,9 +137,10 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
       var p=(document.getElementById('mzP').value||'');
       var err=document.getElementById('mzErr');
       if(!u||!p){ err.textContent='اكتب اسم المستخدم وكلمة السر'; return; }
-      if(u.toLowerCase()===TRIAL_USER.toLowerCase() && p===TRIAL_PASS){
-        set(K_AUTH, JSON.stringify({user:u, at:Date.now()}));
-        if(readJ(K_STU)) { startApp(); } else { showRegister(); }
+      var type = credType(u,p);
+      if(type){
+        set(K_AUTH, JSON.stringify({type:type, at:Date.now()}));
+        if(type==='owner' || readJ(K_STU)) { startApp(); } else { showRegister(); }
       } else {
         err.textContent='اسم المستخدم أو كلمة السر غلط';
         var pw=document.getElementById('mzP'); if(pw) pw.value='';
@@ -174,6 +228,7 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
       var out=el('button'); out.id='mzOut'; out.textContent='خروج';
       out.onclick=function(){
         del(K_AUTH);
+        refreshAdmin();
         var g=document.getElementById('mzGate'); if(g) g.parentNode.removeChild(g);
         showLogin();
       };
@@ -186,7 +241,9 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
 
   function subNote(){
     try{
-      var stu=readJ(K_STU); if(!stu||!stu.at) return;
+      var stu=readJ(K_STU);
+      if(!stu||!stu.at){ var _a=readJ(K_AUTH); if(_a&&_a.at) stu={at:_a.at}; }
+      if(!stu||!stu.at) return;
       var home=document.getElementById('v-home'); if(!home) return;
       var n=document.getElementById('mzSubNote');
       if(!n){ n=el('div'); n.id='mzSubNote'; home.appendChild(n); }
@@ -203,19 +260,27 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
     }catch(e){}
   }
 
+  function refreshAdmin(){ try{ if(typeof window.__mzAdminRefresh==='function') window.__mzAdminRefresh(); }catch(e){} }
+  function tick(){
+    setInterval(function(){ var m=document.getElementById('mini'); var n=document.getElementById('mzSubNote');
+      var on = m && m.classList.contains('on');
+      if(m&&n) n.style.marginBottom = on ? '78px' : '10px';
+      var wl=document.getElementById('mzWelcome');
+      if(wl && wl.classList.contains('on')) wl.style.bottom = on ? 'calc(150px + env(safe-area-inset-bottom))' : 'calc(86px + env(safe-area-inset-bottom))';
+      refreshAdmin();
+    }, 1200);
+  }
   function startApp(){
     var g=document.getElementById('mzGate'); if(g&&g.parentNode) g.parentNode.removeChild(g);
     var auth=readJ(K_AUTH), stu=readJ(K_STU);
-    if(stu&&stu.name){ welcome(stu.name); chip(stu.name); subNote();
-      setInterval(subNote, 60000);
-      setInterval(function(){ var m=document.getElementById('mini'); var n=document.getElementById('mzSubNote');
-        var on = m && m.classList.contains('on');
-        if(m&&n) n.style.marginBottom = on ? '78px' : '10px';
-        var wl=document.getElementById('mzWelcome');
-        if(wl && wl.classList.contains('on')) wl.style.bottom = on ? 'calc(150px + env(safe-area-inset-bottom))' : 'calc(86px + env(safe-area-inset-bottom))';
-      }, 1200);
-    }
-    else if(auth) { /* logged in but no record: nothing extra */ }
+    var isOwner = auth && auth.type==='owner';
+    if(isOwner){
+      chip('المالك'); subNote(); refreshAdmin();
+      setInterval(subNote, 60000); tick();
+    } else if(stu&&stu.name){
+      welcome(stu.name); chip(stu.name); subNote(); refreshAdmin();
+      setInterval(subNote, 60000); tick();
+    } else if(auth){ subNote(); refreshAdmin(); tick(); }
   }
 
   function boot(){
@@ -248,10 +313,17 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
       tiles.style.paddingBottom = (h>0 ? (h+16) : 8) + 'px';
     }catch(e){}
   }
-  function install(){
+  function session(){ try{ return JSON.parse(localStorage.getItem('mz_sess_v1')||'null'); }catch(e){ return null; } }
+  function isOwner(){ var s=session(); return !!(s && s.type==='owner'); }
+  function refresh(){
     try{
-      var tiles=document.querySelector('#v-home .tiles');
       var t=document.getElementById('tAdmin');
+      var tiles=document.querySelector('#v-home .tiles');
+      if(!isOwner()){
+        if(t && t.parentNode) t.parentNode.removeChild(t);
+        var o0=document.getElementById('mzAdminOverlay'); if(o0 && o0.parentNode) o0.parentNode.removeChild(o0);
+        padGrid(); return;
+      }
       if(!t){
         if(!tiles) return;
         t=document.createElement('div');
@@ -262,7 +334,6 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
       if(tiles && t.parentNode!==tiles) tiles.appendChild(t);
       if(tiles && tiles.firstElementChild!==t) tiles.insertBefore(t, tiles.firstElementChild);
       padGrid();
-      setInterval(padGrid, 1200);
       if(document.getElementById('mzAdminOverlay')) return;
       var ov=document.createElement('div');
       ov.id='mzAdminOverlay';
@@ -278,6 +349,8 @@ const VIDS=[{"mb": 9.1, "th": "thumbs/s104-v01.jpg", "f": "s104-v01.mp4", "cours
       window.nativeBack=function(){ if(ov.style.display!=='none'){ ov.style.display='none'; return true; } return prev?prev.apply(this,arguments):false; };
     }catch(e){}
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
+  window.__mzAdminRefresh = refresh;
+  setInterval(refresh, 1200);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',refresh); else refresh();
 })();
 
