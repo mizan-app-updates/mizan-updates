@@ -1,5 +1,18 @@
 {
- "version": "4.2",
- "minApk": 6,
- "files": []
+ "version": "4.4",
+ "minApk": 7,
+ "files": [
+  {
+   "path": "www/index.html",
+   "size": 137906,
+   "sha256": "9ae1e7ab3a90cc3237378ebc0edb6c3255cca9286d24e77d2baec431af1bbd31",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/index.html"
+  },
+  {
+   "path": "www/dashboard.html",
+   "size": 235821,
+   "sha256": "1588f1e39b53d5e826dbf0238b3c25f814ce893ba512300ce6d2a0ba94045440",
+   "url": "https://raw.githubusercontent.com/mizan-app-updates/mizan-updates/main/dashboard.html"
+  }
+ ]
 }
