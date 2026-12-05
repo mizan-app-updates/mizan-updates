@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كليب</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0b0f;color:#fff;font-family:system-ui,Arial,sans-serif;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:10px}
+h1{font-size:18px;margin:4px 0 8px;text-align:center}
+.stage{position:relative;width:100%;aspect-ratio:9/16;max-height:62vh;margin:0 auto;background:#000;border-radius:14px;overflow:hidden}
+canvas{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+#cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:140px;font-weight:800;text-shadow:0 0 20px #000;background:#0006}
+#rec{position:absolute;top:10px;right:10px;background:#e11;padding:3px 10px;border-radius:12px;font-size:13px;display:none}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.card{background:#16161d;border-radius:12px;padding:10px;margin:8px 0}
+.card h2{font-size:14px;margin:0 0 8px;color:#bbb}
+button,.btn{background:#2a2a36;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-size:14px}
+button.on{background:#6c5ce7}
+button.big{background:#e11;font-size:18px;padding:14px;width:100%;font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{white-space:nowrap}
+input[type=range]{flex:1;min-width:120px}
+label{font-size:13px;color:#ccc}
+#msg{font-size:13px;color:#fc6;min-height:18px}
+video{width:100%;border-radius:12px;background:#000}
+a.btn{display:inline-block;text-decoration:none;background:#00b894}
+</style></head><body><div class="app">
+<h1>كليب: صوّر على أغنيتك</h1>
+<div class="stage"><canvas id="cv" width="720" height="1280"></canvas><div id="cd"></div><div id="rec">● <span id="rt">0</span>ث</div></div>
+<div id="msg"></div>
+<div class="row"><button id="bCam">تشغيل الكاميرا</button><button id="bFlip">قلب الكاميرا</button><button id="bMir" class="on">مرآة</button></div>
+
+<div class="card"><h2>١) الأغنية</h2>
+<input type="file" id="song" accept="audio/*,video/*">
+<div id="songInfo" style="font-size:13px;color:#aaa;margin-top:6px">لم تُختر أغنية (التصوير ممكن من غير أغنية)</div>
+<div id="trim" style="display:none">
+<div class="row"><label>بداية الجزء</label><input type="range" id="st" min="0" max="100" step="0.1" value="0"><span id="stv">0:00</span></div>
+<div class="row"><label>المدة</label><input type="range" id="du" min="5" max="60" step="1" value="15"><span id="duv">15ث</span></div>
+<button id="bPrev">سماع الجزء</button></div></div>
+
+<div class="card"><h2>٢) فلاتر جاهزة</h2><div class="chips" id="fl"></div></div>
+<div class="card"><h2>٣) الإضاءة</h2><div class="chips" id="li"></div>
+<div class="row"><label>سطوع</label><input type="range" id="br" min="60" max="150" value="100"></div>
+<div class="row"><label>تباين</label><input type="range" id="co" min="60" max="160" value="100"></div></div>
+<div class="card"><h2>٤) سينمائي</h2><div class="chips" id="ci"></div></div>
+<div class="card"><h2>٥) العدّاد</h2><div class="chips" id="cdc"></div></div>
+<button class="big" id="bGo">ابدأ التصوير</button>
+<div class="card" id="out" style="display:none"><h2>الناتج</h2><video id="pv" controls playsinline></video>
+<div class="row"><a class="btn" id="dl">حفظ الفيديو</a><button id="bShare">مشاركة</button></div></div>
+<p style="font-size:12px;color:#777;text-align:center">لو هتسمع الأغنية من السماعة وانت بتصوّر استخدم سماعات أذن عشان الصوت ما يتسجلش مرتين.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;
+let stream=null,facing='user',mirror=true,recording=false;
+const FILTERS={
+'عادي':'',
+'ألوان حية':'saturate(1.5) contrast(1.1)',
+'أبيض وأسود':'grayscale(1) contrast(1.15)',
+'سيبيا':'sepia(.85) contrast(1.05)',
+'قديم':'sepia(.45) contrast(.9) brightness(1.05) saturate(.8)',
+'بارد':'hue-rotate(185deg) saturate(.9) brightness(1.03)',
+'دافئ':'sepia(.3) saturate(1.3) hue-rotate(-10deg)',
+'باهت':'contrast(.85) brightness(1.1) saturate(.7)',
+'حالم':'blur(1.5px) brightness(1.12) saturate(1.25)',
+'درامي':'contrast(1.4) saturate(1.2) brightness(.9)'};
+const LIGHT={
+'طبيعي':null,
+'نهار':['rgba(255,250,235,.10)','screen'],
+'غروب ذهبي':['rgba(255,150,40,.28)','overlay'],
+'ضوء دافئ':['rgba(255,190,110,.22)','soft-light'],
+'ضوء بارد':['rgba(110,170,255,.25)','soft-light'],
+'ضوء القمر':['rgba(40,70,190,.35)','multiply'],
+'نيون':['rgba(255,0,170,.28)','overlay'],
+'استوديو':['rgba(255,255,255,.12)','soft-light']};
+const CINE={'بدون':{},'تيل وبرتقالي':{teal:1},'شريط سينما':{bars:1},'فينيت':{vig:1},'حبيبات فيلم':{grain:1},'سينما كاملة':{teal:1,bars:1,vig:1,grain:1}};
+let st={f:'عادي',l:'طبيعي',c:'بدون',cd:3};
+function chips(id,obj,key){const el=$(id);const keys=Array.isArray(obj)?obj:Object.keys(obj);keys.forEach(k=>{const b=document.createElement('button');b.textContent=k+(id==='cdc'?'ث':'');if(String(st[key])===String(k))b.className='on';b.onclick=()=>{st[key]=id==='cdc'?+k:k;[...el.children].forEach(x=>x.className='');b.className='on'};el.appendChild(b)})}
+chips('fl',FILTERS,'f');chips('li',LIGHT,'l');chips('ci',CINE,'c');chips('cdc',[0,3,5,10],'cd');
+function msg(t){$('msg').textContent=t||''}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+async function startCam(){
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+  vid.srcObject=stream;await vid.play();msg('');$('bCam').textContent='الكاميرا شغالة';
+ }catch(e){msg('الكاميرا مش شغالة: '+(e.name||e)+'. اسمح بالكاميرا للمتصفح وافتح الصفحة على https.')}
+}
+$('bCam').onclick=startCam;
+$('bFlip').onclick=()=>{facing=facing==='user'?'environment':'user';mirror=facing==='user';$('bMir').className=mirror?'on':'';if(stream)startCam()};
+$('bMir').onclick=()=>{mirror=!mirror;$('bMir').className=mirror?'on':''};
+
+let grainC=document.createElement('canvas');grainC.width=grainC.height=128;
+function mkGrain(){const g=grainC.getContext('2d'),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=38}g.putImageData(d,0,0)}
+function draw(){
+ ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ if(vid.videoWidth){
+  const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;
+  let f=FILTERS[st.f]||'';const br=$('br').value,co=$('co').value;
+  const c=CINE[st.c];
+  f+=` brightness(${br}%) contrast(${co}%)`;
+  if(c.teal)f+=' contrast(1.12) saturate(1.2)';
+  ctx.filter=f.trim();
+  if(mirror){ctx.translate(W,0);ctx.scale(-1,1)}
+  ctx.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);
+  ctx.restore();ctx.save();ctx.filter='none';
+  const L=LIGHT[st.l];if(L){ctx.globalCompositeOperation=L[1];ctx.fillStyle=L[0];ctx.fillRect(0,0,W,H)}
+  if(c.teal){ctx.globalCompositeOperation='soft-light';let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,120,150,.55)');g.addColorStop(1,'rgba(255,140,50,.5)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  ctx.globalCompositeOperation='source-over';
+  if(c.vig){const g=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.65)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  if(c.grain){mkGrain();ctx.globalCompositeOperation='overlay';ctx.drawImage(grainC,0,0,W,H)}
+  ctx.globalCompositeOperation='source-over';
+  if(c.bars){const b=H*.12;ctx.fillStyle='#000';ctx.fillRect(0,0,W,b);ctx.fillRect(0,H-b,W,b)}
+ }else{ctx.fillStyle='#888';ctx.font='36px sans-serif';ctx.textAlign='center';ctx.fillText('اضغط تشغيل الكاميرا',W/2,H/2)}
+ ctx.restore();
+ requestAnimationFrame(draw);
+}
+draw();
+
+// audio
+let AC=null,buf=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+$('song').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ $('songInfo').textContent='بحمّل الأغنية...';
+ try{
+  const ab=await f.arrayBuffer();buf=await ac().decodeAudioData(ab);
+  $('songInfo').textContent=f.name+' ('+fmt(buf.duration)+')';
+  $('trim').style.display='block';
+  $('st').max=Math.max(0,buf.duration-5);$('st').value=0;
+  $('du').max=Math.min(90,Math.floor(buf.duration));$('du').value=Math.min(15,$('du').max);
+  upd();
+ }catch(err){buf=null;$('songInfo').textContent='مقدرتش أقرأ الملف ده. جرّب mp3 أو m4a.'}
+};
+function upd(){$('stv').textContent=fmt($('st').value);$('duv').textContent=$('du').value+'ث'}
+$('st').oninput=$('du').oninput=upd;
+let prevSrc=null;
+$('bPrev').onclick=()=>{
+ if(prevSrc){try{prevSrc.stop()}catch(e){}prevSrc=null;$('bPrev').textContent='سماع الجزء';return}
+ const a=ac();a.resume();const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);
+ s.start(0,+$('st').value,+$('du').value);prevSrc=s;$('bPrev').textContent='إيقاف';
+ s.onended=()=>{prevSrc=null;$('bPrev').textContent='سماع الجزء'};
+};
+
+function pickMime(){const c=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let stopFlag=false,curSrc=null;
+$('bGo').onclick=async()=>{
+ if(recording){stopFlag=true;return}
+ if(!stream){await startCam();if(!stream)return}
+ if(!window.MediaRecorder){msg('المتصفح ده مش بيدعم التسجيل. استخدم Chrome.');return}
+ const a=ac();await a.resume();
+ recording=true;stopFlag=false;$('bGo').textContent='إيقاف';
+ const n=st.cd;
+ for(let i=n;i>0&&!stopFlag;i--){$('cd').style.display='flex';$('cd').textContent=i;await sleep(1000)}
+ $('cd').style.display='none';
+ if(stopFlag){recording=false;$('bGo').textContent='ابدأ التصوير';return}
+ const cs=cv.captureStream(30);const tracks=[...cs.getVideoTracks()];
+ let dur=0;
+ if(buf){
+  const dest=a.createMediaStreamDestination();const s=a.createBufferSource();s.buffer=buf;
+  s.connect(dest);s.connect(a.destination);
+  dur=+$('du').value;s.start(0,+$('st').value,dur);curSrc=s;
+  dest.stream.getAudioTracks().forEach(t=>tracks.push(t));
+ }
+ const mime=pickMime();const chunks=[];
+ const mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});
+ mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise(r=>mr.onstop=r);
+ mr.start(250);$('rec').style.display='block';
+ const t0=Date.now();
+ while(!stopFlag){const el=(Date.now()-t0)/1000;$('rt').textContent=Math.floor(el);if(dur&&el>=dur)break;await sleep(100)}
+ mr.stop();try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;await done;
+ $('rec').style.display='none';recording=false;$('bGo').textContent='ابدأ التصوير';
+ const type=(mr.mimeType||mime||'video/webm').split(';')[0];
+ const blob=new Blob(chunks,{type});const url=URL.createObjectURL(blob);
+ const ext=type.includes('mp4')?'mp4':'webm';
+ $('out').style.display='block';$('pv').src=url;
+ $('dl').href=url;$('dl').download='clip-'+Date.now()+'.'+ext;
+ $('bShare').onclick=async()=>{const file=new File([blob],'clip.'+ext,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))try{await navigator.share({files:[file]})}catch(e){}else msg('المشاركة مش مدعومة هنا. استخدم حفظ الفيديو.')};
+ $('out').scrollIntoView({behavior:'smooth'});
+};
+</script></body></html>
