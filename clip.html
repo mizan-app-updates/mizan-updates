@@ -26,7 +26,7 @@ video{width:100%;border-radius:12px;background:#000}
 a.btn{display:inline-block;text-decoration:none;background:#00b894}
 </style></head><body><div class="app">
 <h1>كليب: صوّر على أغنيتك</h1>
-<div class="stage"><canvas id="cv" width="720" height="1280"></canvas><div id="cd"></div><div id="rec">● <span id="rt">0</span>ث</div></div>
+<div class="stage"><canvas id="cv" width="720" height="1280"></canvas><div id="cd"></div><div id="rec"><span>● </span><span id="rt">0</span>ث</div></div>
 <div id="msg"></div>
 <div class="row"><button id="bCam">تشغيل الكاميرا</button><button id="bFlip">قلب الكاميرا</button><button id="bMir" class="on">مرآة</button></div>
 
@@ -35,8 +35,9 @@ a.btn{display:inline-block;text-decoration:none;background:#00b894}
 <div id="songInfo" style="font-size:13px;color:#aaa;margin-top:6px">لم تُختر أغنية (التصوير ممكن من غير أغنية)</div>
 <div id="trim" style="display:none">
 <div class="row"><label>بداية الجزء</label><input type="range" id="st" min="0" max="100" step="0.1" value="0"><span id="stv">0:00</span></div>
-<div class="row"><label>المدة</label><input type="range" id="du" min="5" max="60" step="1" value="15"><span id="duv">15ث</span></div>
-<button id="bPrev">سماع الجزء</button></div></div>
+<div class="row"><label>نهاية الجزء</label><input type="range" id="en" min="3" max="100" step="0.1" value="15"><span id="env">0:15</span></div>
+<div class="row"><span id="lenv" style="font-size:13px;color:#aaa"></span><span id="pos" style="font-size:13px;color:#6c5ce7"></span></div>
+<button id="bPrev">سماع الجزء (من البداية للنهاية)</button></div></div>
 
 <div class="card"><h2>٢) فلاتر جاهزة</h2><div class="chips" id="fl"></div></div>
 <div class="card"><h2>٣) الإضاءة</h2><div class="chips" id="li"></div>
@@ -45,6 +46,7 @@ a.btn{display:inline-block;text-decoration:none;background:#00b894}
 <div class="card"><h2>٤) سينمائي</h2><div class="chips" id="ci"></div></div>
 <div class="card"><h2>٥) العدّاد</h2><div class="chips" id="cdc"></div></div>
 <button class="big" id="bGo">ابدأ التصوير</button>
+<button id="bPause" style="display:none;width:100%;margin-top:8px;font-size:16px;padding:12px">إيقاف مؤقت</button>
 <div class="card" id="out" style="display:none"><h2>الناتج</h2><video id="pv" controls playsinline></video>
 <div class="row"><a class="btn" id="dl">حفظ الفيديو</a><button id="bShare">مشاركة</button></div></div>
 <p style="font-size:12px;color:#777;text-align:center">لو هتسمع الأغنية من السماعة وانت بتصوّر استخدم سماعات أذن عشان الصوت ما يتسجلش مرتين.</p>
@@ -77,7 +79,7 @@ const LIGHT={
 const CINE={'بدون':{},'تيل وبرتقالي':{teal:1},'شريط سينما':{bars:1},'فينيت':{vig:1},'حبيبات فيلم':{grain:1},'سينما كاملة':{teal:1,bars:1,vig:1,grain:1}};
 let st={f:'عادي',l:'طبيعي',c:'بدون',cd:3};
 function chips(id,obj,key){const el=$(id);const keys=Array.isArray(obj)?obj:Object.keys(obj);keys.forEach(k=>{const b=document.createElement('button');b.textContent=k+(id==='cdc'?'ث':'');if(String(st[key])===String(k))b.className='on';b.onclick=()=>{st[key]=id==='cdc'?+k:k;[...el.children].forEach(x=>x.className='');b.className='on'};el.appendChild(b)})}
-chips('fl',FILTERS,'f');chips('li',LIGHT,'l');chips('ci',CINE,'c');chips('cdc',[0,3,5,10],'cd');
+chips('fl',FILTERS,'f');chips('li',LIGHT,'l');chips('ci',CINE,'c');chips('cdc',[3,5,10],'cd');
 function msg(t){$('msg').textContent=t||''}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 
@@ -129,24 +131,34 @@ $('song').onchange=async e=>{
   const ab=await f.arrayBuffer();buf=await ac().decodeAudioData(ab);
   $('songInfo').textContent=f.name+' ('+fmt(buf.duration)+')';
   $('trim').style.display='block';
-  $('st').max=Math.max(0,buf.duration-5);$('st').value=0;
-  $('du').max=Math.min(90,Math.floor(buf.duration));$('du').value=Math.min(15,$('du').max);
+  $('st').max=Math.max(0,buf.duration-3);$('st').value=0;
+  $('en').max=buf.duration;$('en').min=3;$('en').value=Math.min(15,buf.duration);
   upd();
  }catch(err){buf=null;$('songInfo').textContent='مقدرتش أقرأ الملف ده. جرّب mp3 أو m4a.'}
 };
-function upd(){$('stv').textContent=fmt($('st').value);$('duv').textContent=$('du').value+'ث'}
-$('st').oninput=$('du').oninput=upd;
+function upd(src){
+ let s=+$('st').value,e=+$('en').value;
+ if(e-s<3){if(src==='en'){s=Math.max(0,e-3);$('st').value=s}else{e=Math.min(+$('en').max,s+3);$('en').value=e}}
+ $('stv').textContent=fmt(s);$('env').textContent=fmt(+$('en').value);
+ $('lenv').textContent='طول الجزء: '+Math.round(+$('en').value-+$('st').value)+' ثانية';
+}
+$('st').oninput=()=>upd('st');$('en').oninput=()=>upd('en');
 let prevSrc=null;
+let prevT=null;
+function endPrev(){if(prevT){clearInterval(prevT);prevT=null}$('pos').textContent='';prevSrc=null;$('bPrev').textContent='سماع الجزء (من البداية للنهاية)'}
 $('bPrev').onclick=()=>{
- if(prevSrc){try{prevSrc.stop()}catch(e){}prevSrc=null;$('bPrev').textContent='سماع الجزء';return}
+ if(prevSrc){const p=prevSrc;prevSrc=null;try{p.onended=null;p.stop()}catch(e){}endPrev();return}
  const a=ac();a.resume();const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);
- s.start(0,+$('st').value,+$('du').value);prevSrc=s;$('bPrev').textContent='إيقاف';
- s.onended=()=>{prevSrc=null;$('bPrev').textContent='سماع الجزء'};
+ const st0=+$('st').value,d=+$('en').value-st0;
+ s.start(0,st0,d);prevSrc=s;$('bPrev').textContent='إيقاف';const t0=a.currentTime;
+ prevT=setInterval(()=>{$('pos').textContent=fmt(st0+Math.min(d,a.currentTime-t0))},200);
+ s.onended=endPrev;
 };
 
 function pickMime(){const c=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let stopFlag=false,curSrc=null;
+let stopFlag=false,curSrc=null,paused=false,pauseFn=null;
+$('bPause').onclick=()=>{if(pauseFn)pauseFn()};
 $('bGo').onclick=async()=>{
  if(recording){stopFlag=true;return}
  if(!stream){await startCam();if(!stream)return}
@@ -162,7 +174,7 @@ $('bGo').onclick=async()=>{
  if(buf){
   const dest=a.createMediaStreamDestination();const s=a.createBufferSource();s.buffer=buf;
   s.connect(dest);s.connect(a.destination);
-  dur=+$('du').value;s.start(0,+$('st').value,dur);curSrc=s;
+  dur=+$('en').value-+$('st').value;s.start(0,+$('st').value,dur);curSrc=s;
   dest.stream.getAudioTracks().forEach(t=>tracks.push(t));
  }
  const mime=pickMime();const chunks=[];
@@ -170,8 +182,15 @@ $('bGo').onclick=async()=>{
  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  const done=new Promise(r=>mr.onstop=r);
  mr.start(250);$('rec').style.display='block';
- const t0=Date.now();
- while(!stopFlag){const el=(Date.now()-t0)/1000;$('rt').textContent=Math.floor(el);if(dur&&el>=dur)break;await sleep(100)}
+ $('bPause').style.display='block';$('bPause').textContent='إيقاف مؤقت';
+ let acc=0,last=Date.now();paused=false;
+ pauseFn=async()=>{
+  if(!paused){paused=true;acc+=Date.now()-last;mr.pause();await a.suspend();$('bPause').textContent='استكمال التصوير';$('rec').firstChild.textContent='⏸ '}
+  else{await a.resume();mr.resume();last=Date.now();paused=false;$('bPause').textContent='إيقاف مؤقت';$('rec').firstChild.textContent='● '}
+ };
+ while(!stopFlag){const el=(acc+(paused?0:Date.now()-last))/1000;$('rt').textContent=Math.floor(el);if(dur&&el>=dur)break;await sleep(100)}
+ if(paused){await a.resume();mr.resume();paused=false}
+ $('bPause').style.display='none';pauseFn=null;
  mr.stop();try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;await done;
  $('rec').style.display='none';recording=false;$('bGo').textContent='ابدأ التصوير';
  const type=(mr.mimeType||mime||'video/webm').split(';')[0];
